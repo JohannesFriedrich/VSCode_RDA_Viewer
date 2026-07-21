@@ -20,6 +20,13 @@ The extension implements a pure TypeScript parser for R's binary serialization f
 - Byte-compiled closures (`BCODESXP`) and some rarer ALTREP classes are not decoded; the affected object will show a clear error instead of a crash.
 - This is a read-only viewer — it does not edit or re-save R data files.
 
+## Installation
+
+```bash
+npm run package        # create .vsix-file locally
+code --install-extension rda-viewer-0.0.1.vsix   # install
+```
+
 ## Usage
 
 Just open a `.rds`, `.rda`, or `.RData` file in VS Code. If the file contains multiple objects, use the dropdown at the top of the editor to switch between them.
