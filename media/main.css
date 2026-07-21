@@ -1,0 +1,147 @@
+body {
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  color: var(--vscode-foreground);
+  background-color: var(--vscode-editor-background);
+  margin: 0;
+  padding: 0;
+}
+
+#toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--vscode-panel-border);
+  position: sticky;
+  top: 0;
+  background-color: var(--vscode-editor-background);
+  z-index: 1;
+}
+
+#formatInfo {
+  margin-left: auto;
+  opacity: 0.7;
+  font-size: 0.9em;
+}
+
+select {
+  background-color: var(--vscode-dropdown-background);
+  color: var(--vscode-dropdown-foreground);
+  border: 1px solid var(--vscode-dropdown-border);
+  padding: 2px 4px;
+}
+
+#content {
+  padding: 10px;
+}
+
+.meta {
+  margin-bottom: 6px;
+  opacity: 0.8;
+  font-size: 0.9em;
+}
+
+.table-holder {
+  overflow: auto;
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+
+th,
+td {
+  border: 1px solid var(--vscode-panel-border);
+  padding: 2px 8px;
+  white-space: nowrap;
+  text-align: left;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  background-color: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  font-weight: 600;
+}
+
+.filter-row th {
+  font-weight: 400;
+  padding: 2px 4px;
+}
+
+.filter-row .column-filter {
+  width: 100%;
+  box-sizing: border-box;
+  background-color: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  border: 1px solid var(--vscode-input-border, var(--vscode-panel-border));
+  padding: 2px 4px;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.filter-row .column-filter:focus {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+
+.empty-notice {
+  text-align: center;
+  opacity: 0.7;
+  font-style: italic;
+  white-space: normal;
+}
+
+tbody th {
+  font-weight: 400;
+  opacity: 0.7;
+  background-color: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+}
+
+.pager {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pager button {
+  background-color: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  border: none;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.pager button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.error-box {
+  color: var(--vscode-errorForeground);
+  white-space: pre-wrap;
+  font-family: var(--vscode-editor-font-family);
+}
+
+.scalar {
+  font-style: italic;
+  opacity: 0.85;
+}
+
+.tree-list {
+  list-style: none;
+  margin: 4px 0 4px 16px;
+  padding: 0;
+}
+
+.tree-key {
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+details summary {
+  cursor: pointer;
+}

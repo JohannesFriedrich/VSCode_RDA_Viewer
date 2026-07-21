@@ -1,0 +1,80 @@
+{
+  "name": "rda-viewer",
+  "displayName": "RDA/RDS Viewer",
+  "description": "View R data files (.rds, .rda, .RData) directly in VS Code as tables.",
+  "version": "0.0.1",
+  "publisher": "your-publisher-id",
+  "icon": "media/icon.png",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-github-username/VS_Code_RDA_Viewer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-github-username/VS_Code_RDA_Viewer/issues"
+  },
+  "homepage": "https://github.com/your-github-username/VS_Code_RDA_Viewer#readme",
+  "keywords": [
+    "R",
+    "RDS",
+    "RDA",
+    "RData",
+    "data.frame",
+    "data viewer",
+    "statistics"
+  ],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "rdaViewer.editor",
+        "displayName": "RDA/RDS Viewer",
+        "selector": [
+          {
+            "filenamePattern": "*.rds"
+          },
+          {
+            "filenamePattern": "*.rda"
+          },
+          {
+            "filenamePattern": "*.RData"
+          },
+          {
+            "filenamePattern": "*.Rds"
+          },
+          {
+            "filenamePattern": "*.Rda"
+          }
+        ],
+        "priority": "default"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "node esbuild.js --production",
+    "compile": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "typecheck": "tsc --noEmit -p .",
+    "package": "vsce package",
+    "publish": "vsce publish"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^2.32.0",
+    "esbuild": "^0.20.0",
+    "typescript": "^5.4.0"
+  },
+  "dependencies": {
+    "seek-bzip": "^2.0.0",
+    "xz-decompress": "^0.2.3"
+  }
+}
