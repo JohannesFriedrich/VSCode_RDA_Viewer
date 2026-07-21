@@ -2,7 +2,7 @@
   "name": "rda-viewer",
   "displayName": "RDA/RDS Viewer",
   "description": "View R data files (.rds, .rda, .RData) directly in VS Code as tables.",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "your-publisher-id",
   "icon": "media/icon.png",
   "license": "MIT",

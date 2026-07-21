@@ -58,32 +58,86 @@
   function render() {
     content.innerHTML = '';
     if (!currentModel) return;
-    switch (currentModel.type) {
+    content.appendChild(renderModel(currentModel));
+  }
+
+  /** Renders any ViewModel (used both for the top-level object and for
+   *  expanded nested cells, e.g. a list-column holding a nested tibble). */
+  function renderModel(model) {
+    switch (model.type) {
       case 'dataframe':
-        content.appendChild(renderDataFrame(currentModel));
-        break;
+        return renderDataFrame(model);
       case 'matrix':
-        content.appendChild(renderMatrix(currentModel));
-        break;
+        return renderMatrix(model);
       case 'vector':
-        content.appendChild(renderVector(currentModel));
-        break;
+        return renderVector(model);
       case 'tree':
-        content.appendChild(renderTree(currentModel));
-        break;
+        return renderTree(model);
       case 'scalar':
-        content.appendChild(renderScalar(currentModel));
-        break;
-      default:
-        content.textContent = 'Unsupported view.';
+        return renderScalar(model);
+      default: {
+        const div = document.createElement('div');
+        div.textContent = 'Unsupported view.';
+        return div;
+      }
     }
   }
 
   function cellText(v) {
+    if (v && typeof v === 'object' && v.kind === 'nested') return v.preview;
     if (v === null || v === undefined) return 'NA';
     if (typeof v === 'boolean') return v ? 'TRUE' : 'FALSE';
     if (typeof v === 'number' && Number.isNaN(v)) return 'NaN';
     return String(v);
+  }
+
+  function isNestedCell(v) {
+    return !!v && typeof v === 'object' && v.kind === 'nested';
+  }
+
+  /** Builds a <td> for a data.frame/matrix cell. Nested cells (list-columns,
+   *  e.g. a column of nested tibbles) render as a toggle button that expands
+   *  an inline detail row showing the full nested table/tree/value. */
+  function makeCellElement(value, colSpanTotal) {
+    const td = document.createElement('td');
+    if (!isNestedCell(value)) {
+      td.textContent = cellText(value);
+      return td;
+    }
+    td.className = 'nested-cell';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'nested-toggle';
+    btn.textContent = '\u25b8 ' + value.preview;
+    let detailRow = null;
+    btn.onclick = () => {
+      const tr = td.closest('tr');
+      if (detailRow) {
+        detailRow.remove();
+        detailRow = null;
+        btn.textContent = '\u25b8 ' + value.preview;
+        btn.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      detailRow = document.createElement('tr');
+      detailRow.className = 'nested-detail-row';
+      const detailTd = document.createElement('td');
+      detailTd.colSpan = colSpanTotal;
+      // Wrap in a sticky container so the expanded view appears within the
+      // currently visible (horizontally scrolled) viewport of the table,
+      // instead of at the far left edge of the (possibly very wide) table.
+      const stickyWrap = document.createElement('div');
+      stickyWrap.className = 'nested-detail-inner';
+      stickyWrap.appendChild(renderModel(value.node));
+      detailTd.appendChild(stickyWrap);
+      detailRow.appendChild(detailTd);
+      tr.after(detailRow);
+      btn.textContent = '\u25be ' + value.preview;
+      btn.setAttribute('aria-expanded', 'true');
+    };
+    btn.setAttribute('aria-expanded', 'false');
+    td.appendChild(btn);
+    return td;
   }
 
   // `getTotal` is called every time the pager needs to know the current
@@ -240,9 +294,7 @@
         rowHeader.scope = 'row';
         row.appendChild(rowHeader);
         model.columns.forEach((col) => {
-          const td = document.createElement('td');
-          td.textContent = cellText(col.values[r]);
-          row.appendChild(td);
+          row.appendChild(makeCellElement(col.values[r], model.columns.length + 1));
         });
         tbody.appendChild(row);
       }

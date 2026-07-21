@@ -94,6 +94,50 @@ thead th {
   white-space: normal;
 }
 
+.nested-cell {
+  padding: 0;
+}
+
+.nested-toggle {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  background: none;
+  border: none;
+  color: var(--vscode-textLink-foreground);
+  text-align: left;
+  padding: 2px 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  white-space: nowrap;
+}
+
+.nested-toggle:hover {
+  text-decoration: underline;
+  background-color: var(--vscode-list-hoverBackground);
+}
+
+.nested-detail-row td {
+  background-color: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  padding: 0;
+  white-space: normal;
+}
+
+/* Sticks to the left edge of the currently visible (horizontally scrolled)
+   area of the enclosing .table-holder, so expanding a nested cell in a wide
+   table shows the detail view where the user is looking instead of off-screen
+   at the far left of the table. */
+.nested-detail-inner {
+  position: sticky;
+  left: 0;
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: min(90vw, 900px);
+  overflow: auto;
+  padding: 8px 8px 8px 24px;
+}
+
 tbody th {
   font-weight: 400;
   opacity: 0.7;

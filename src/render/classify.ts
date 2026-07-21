@@ -97,11 +97,19 @@ export function vectorToCells(value: RValue): (string | number | boolean | null)
   }
 }
 
+export interface NestedCell {
+  kind: 'nested';
+  preview: string;
+  node: ViewModel;
+}
+
+export type CellValue = string | number | boolean | null | NestedCell;
+
 export interface DataFrameModel {
   type: 'dataframe';
   nrow: number;
   rowNames: string[];
-  columns: { name: string; values: (string | number | boolean | null)[] }[];
+  columns: { name: string; values: CellValue[] }[];
 }
 
 export interface MatrixModel {
@@ -133,13 +141,47 @@ export interface ScalarModel {
 
 export type ViewModel = DataFrameModel | MatrixModel | VectorModel | TreeNode | ScalarModel;
 
+/** Human-readable one-line preview shown on a collapsed nested cell, e.g. for
+ *  a list-column holding a nested tibble/data.frame per row (as produced by
+ *  `tibble(x = list(tibble(...)))`). */
+function previewForNode(node: ViewModel): string {
+  switch (node.type) {
+    case 'dataframe':
+      return `data.frame: ${node.nrow} \u00d7 ${node.columns.length}`;
+    case 'matrix':
+      return `matrix: ${node.dim.join(' \u00d7 ')}`;
+    case 'vector':
+      return `${node.rKind}[${node.length}]`;
+    case 'tree':
+      return node.label;
+    case 'scalar':
+      return node.label;
+    default:
+      return 'value';
+  }
+}
+
+/** Builds the display cells for one data.frame column. List-columns (each
+ *  element being an arbitrary R object, e.g. a nested tibble) are kept as
+ *  structured `NestedCell`s instead of being flattened to NA, so the UI can
+ *  render them as expandable/clickable cells. */
+function buildColumnCells(col: RValue): CellValue[] {
+  if (col.kind === 'list' || col.kind === 'expression') {
+    return col.values.map((element) => {
+      const node = classifyAndBuild(element);
+      return { kind: 'nested', preview: previewForNode(node), node };
+    });
+  }
+  return vectorToCells(col);
+}
+
 function buildDataFrame(value: RValue): DataFrameModel {
   if (value.kind !== 'list') throw new Error('Expected list for data.frame');
   const names = characterValues(getAttr(value, 'names')) ?? value.values.map((_, i) => `V${i + 1}`);
   const nrow = value.values.length > 0 ? vectorLength(value.values[0]) : 0;
   const columns = value.values.map((col, i) => ({
     name: names[i] ?? `V${i + 1}`,
-    values: vectorToCells(col),
+    values: buildColumnCells(col),
   }));
   return { type: 'dataframe', nrow, rowNames: resolveRowNames(value, nrow), columns };
 }
